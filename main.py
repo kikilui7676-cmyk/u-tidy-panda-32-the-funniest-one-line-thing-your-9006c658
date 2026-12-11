@@ -1,28 +1,25 @@
-#!/usr/bin/env python3
-"""Dying laptop's last words, written to $MAKEFUN_OUTPUT_DIR/entry.txt.
-
-Deterministic: stdlib only, no clock, no randomness, no network.
-The joke is the meta-accusation: at one percent battery, the reader
-is spending the laptop's final charge reading its last words instead
-of fetching the charger. Revisions in the tournament cut the setup
-to a single breath and sharpened the ending to "my charger?!".
-"""
+"""Last words, with the tab count doing the accusing."""
 
 import os
+from pathlib import Path
 
-ENTRY = (
-    "One percent left, and you're spending it reading my last words "
-    "instead of finding my charger?!"
-)
+WITNESSES = 47
+CULPRIT = WITNESSES + 1
+
+
+def compose():
+    parts = [f"Tab {CULPRIT} killed me."]
+    parts.append(f"The other {WITNESSES} are witnesses.")
+    line = " ".join(parts)
+    assert 1 <= len(line) <= 120
+    return line
 
 
 def main():
-    # One breath, one line: the entry is exactly ENTRY, nothing appended.
-    out_dir = os.environ["MAKEFUN_OUTPUT_DIR"]
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="") as handle:
-        handle.write(ENTRY)
+    out_dir = Path(os.environ["MAKEFUN_OUTPUT_DIR"])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    payload = (compose() + "\n").encode("utf-8")
+    (out_dir / "entry.txt").write_bytes(payload)
 
 
 if __name__ == "__main__":
